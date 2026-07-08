@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import {
   BrainCircuit,
   Plus,
@@ -10,11 +10,14 @@ import {
   BookOpen,
   Trophy,
   RefreshCw,
+  FileDown,
+  Download,
 } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import { RubricCriterion } from '../../types';
 import { defaultRubricCriteria, sampleEssay, mockGradingResult } from '../../data/mockData';
 import { hasApiKey, buildGradingPrompt, parseGradingResponse, callFireworksAI } from '../../utils/api';
+import { exportGradingResult, printElement } from '../../utils/export';
 
 function ScoreGauge({ score, maxScore, grade }: { score: number; maxScore: number; grade: string }) {
   const percentage = (score / maxScore) * 100;
@@ -102,6 +105,7 @@ export default function VibeGradingView() {
   const [hasResult, setHasResult] = useState(false);
   const [result, setResult] = useState(mockGradingResult);
   const [error, setError] = useState<string | null>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
 
   const addCriterion = () => {
     const newId = String(Date.now());
@@ -330,7 +334,24 @@ export default function VibeGradingView() {
 
           {/* Result State */}
           {!error && !isGrading && hasResult && (
-            <div className="animate-fade-in space-y-6">
+            <div ref={resultRef} className="animate-fade-in space-y-6">
+              {/* Export Buttons */}
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => resultRef.current && printElement(resultRef.current)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-medium hover:bg-emerald-100 transition-colors cursor-pointer"
+                >
+                  <FileDown className="w-3.5 h-3.5" />
+                  Export PDF
+                </button>
+                <button
+                  onClick={() => exportGradingResult(result)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted text-secondary text-xs font-medium hover:bg-border transition-colors cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Export Markdown
+                </button>
+              </div>
               {/* Top: Score Gauge */}
               <div className="flex flex-col items-center pb-5 border-b border-border">
                 <ScoreGauge score={result.totalScore} maxScore={result.maxTotalScore} grade={result.grade} />

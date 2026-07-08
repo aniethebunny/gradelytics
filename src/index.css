@@ -91,3 +91,82 @@
 .score-bar-animate {
   animation: score-fill 1s ease-out forwards;
 }
+
+/* ── Print Styles (PDF Export) ─────────────────────────────────────── */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-active,
+  .print-active * {
+    visibility: visible;
+  }
+  .print-active {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 0.5in;
+    background: #fff !important;
+    color: #1e293b !important;
+  }
+  .print-active h1,
+  .print-active h2,
+  .print-active h3,
+  .print-active h4,
+  .print-active p,
+  .print-active span,
+  .print-active li {
+    color: #1e293b !important;
+  }
+  .print-active .bg-emerald-50,
+  .print-active .bg-amber-50,
+  .print-active .bg-blue-50 {
+    background: #f0fdf4 !important;
+    border: 1px solid #bbf7d0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-active .bg-amber-50 {
+    background: #fffbeb !important;
+    border-color: #fde68a !important;
+  }
+  .print-active .bg-blue-50 {
+    background: #eff6ff !important;
+    border-color: #bfdbfe !important;
+  }
+  .print-active .bg-emerald-100 {
+    background: #d1fae5 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-active .text-emerald-700,
+  .print-active .text-emerald-800,
+  .print-active .text-emerald-600 {
+    color: #047857 !important;
+  }
+  .print-active .text-amber-700,
+  .print-active .text-amber-800,
+  .print-active .text-amber-600 {
+    color: #b45309 !important;
+  }
+  .print-active .text-blue-700,
+  .print-active .text-blue-800,
+  .print-active .text-blue-600 {
+    color: #1d4ed8 !important;
+  }
+  .print-active .text-secondary {
+    color: #475569 !important;
+  }
+  .print-active button,
+  .print-active .cursor-pointer {
+    display: none !important;
+  }
+  .print-active .recharts-wrapper {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  @page {
+    margin: 0;
+  }
+}

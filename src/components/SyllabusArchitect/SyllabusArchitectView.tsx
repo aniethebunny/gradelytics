@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { FileText, ChevronDown, ChevronUp, Loader2, Download, FileDown, Sparkles, AlertCircle } from 'lucide-react';
 import { SyllabusWeek, SyllabusData } from '../../types';
 import { mockSyllabusData } from '../../data/mockData';
 import { hasApiKey, buildSyllabusPrompt, parseSyllabusResponse, callFireworksAI } from '../../utils/api';
+import { exportSyllabus, printElement } from '../../utils/export';
 
 function WeeklyAccordion({ weeks }: { weeks: SyllabusWeek[] }) {
   const [openWeeks, setOpenWeeks] = useState<number[]>([1]);
@@ -95,6 +96,7 @@ export default function SyllabusArchitectView() {
   const [syllabusGenerated, setSyllabusGenerated] = useState(false);
   const [syllabusData, setSyllabusData] = useState<SyllabusData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
 
   const handleGenerate = async () => {
     if (!courseTitle || !department || !academicYear || !objectives) return;
@@ -310,7 +312,7 @@ export default function SyllabusArchitectView() {
 
           {!error && !isGenerating && syllabusGenerated && (
             /* Syllabus Preview */
-            <div className="animate-fade-in">
+            <div className="animate-fade-in" ref={previewRef}>
               <div className="flex items-start justify-between mb-5">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
@@ -329,11 +331,17 @@ export default function SyllabusArchitectView() {
               </div>
 
               <div className="flex items-center gap-2 mb-4">
-                <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-medium hover:bg-emerald-100 transition-colors cursor-pointer">
+                <button
+                  onClick={() => previewRef.current && printElement(previewRef.current)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-medium hover:bg-emerald-100 transition-colors cursor-pointer"
+                >
                   <FileDown className="w-3.5 h-3.5" />
                   Export PDF
                 </button>
-                <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted text-secondary text-xs font-medium hover:bg-border transition-colors cursor-pointer">
+                <button
+                  onClick={() => syllabusData && exportSyllabus(syllabusData)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted text-secondary text-xs font-medium hover:bg-border transition-colors cursor-pointer"
+                >
                   <Download className="w-3.5 h-3.5" />
                   Export Markdown
                 </button>
