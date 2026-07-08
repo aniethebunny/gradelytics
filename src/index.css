@@ -94,38 +94,90 @@
 
 /* ── Print Styles (PDF Export) ─────────────────────────────────────── */
 @media print {
-  body * {
-    visibility: hidden;
+  /* Force background colors & images to print */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
+
+  /* Hide everything except the print target */
+  body > *:not(.print-active) {
+    visibility: hidden !important;
+  }
+
   .print-active,
   .print-active * {
-    visibility: visible;
+    visibility: visible !important;
   }
+
   .print-active {
     position: absolute;
     left: 0;
     top: 0;
     width: 100%;
-    padding: 0.5in;
-    background: #fff !important;
+    padding: 2rem !important;
+    background: #ffffff !important;
     color: #1e293b !important;
+    font-size: 14px;
+    line-height: 1.7;
   }
+
+  /* Force block layout — undo flex/grid wrappers that cause ugly page cuts */
+  .print-active .flex,
+  .print-active .grid {
+    display: block !important;
+  }
+
+  .print-active .flex > *,
+  .print-active .grid > * {
+    display: block !important;
+    width: 100% !important;
+    margin-bottom: 1rem !important;
+    break-inside: avoid;
+  }
+
+  /* Typography */
   .print-active h1,
   .print-active h2,
   .print-active h3,
   .print-active h4,
   .print-active p,
   .print-active span,
-  .print-active li {
+  .print-active li,
+  .print-active td,
+  .print-active th {
     color: #1e293b !important;
   }
+
+  .print-active h1 { font-size: 1.75rem !important; margin-bottom: 1rem !important; }
+  .print-active h2 { font-size: 1.35rem !important; margin-bottom: 0.75rem !important; }
+  .print-active h3 { font-size: 1.15rem !important; margin-bottom: 0.5rem !important; }
+
+  /* Tables — clean block-friendly layout */
+  .print-active table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin-bottom: 1rem !important;
+  }
+
+  .print-active th,
+  .print-active td {
+    text-align: left !important;
+    padding: 0.5rem 0.75rem !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+
+  .print-active th {
+    background: #f1f5f9 !important;
+    font-weight: 600 !important;
+  }
+
+  /* Preserve background colors on key elements */
   .print-active .bg-emerald-50,
   .print-active .bg-amber-50,
   .print-active .bg-blue-50 {
     background: #f0fdf4 !important;
     border: 1px solid #bbf7d0 !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
   }
   .print-active .bg-amber-50 {
     background: #fffbeb !important;
@@ -137,9 +189,8 @@
   }
   .print-active .bg-emerald-100 {
     background: #d1fae5 !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
   }
+
   .print-active .text-emerald-700,
   .print-active .text-emerald-800,
   .print-active .text-emerald-600 {
@@ -158,15 +209,30 @@
   .print-active .text-secondary {
     color: #475569 !important;
   }
+
+  /* Hide interactive elements */
   .print-active button,
-  .print-active .cursor-pointer {
+  .print-active .cursor-pointer,
+  .print-active [role="button"] {
     display: none !important;
   }
-  .print-active .recharts-wrapper {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+
+  /* Avoid page breaks inside key sections */
+  .print-active section,
+  .print-active .card,
+  .print-active [class*="rounded"] {
+    break-inside: avoid;
   }
-  @page {
-    margin: 0;
+
+  /* Recharts SVGs */
+  .print-active .recharts-wrapper,
+  .print-active svg {
+    max-width: 100% !important;
+    height: auto !important;
   }
+}
+
+@page {
+  margin: 0.5in;
+  size: auto;
 }
