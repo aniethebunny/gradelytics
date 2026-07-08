@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { FileText, ChevronDown, ChevronUp, Loader2, Download, FileDown, Sparkles } from 'lucide-react';
-import { SyllabusWeek } from '../../types';
+import { FileText, ChevronDown, ChevronUp, Loader2, Download, FileDown, Sparkles, AlertCircle } from 'lucide-react';
+import { SyllabusWeek, SyllabusData } from '../../types';
 import { mockSyllabusData } from '../../data/mockData';
+import { hasApiKey, buildSyllabusPrompt, parseSyllabusResponse, callFireworksAI } from '../../utils/api';
 
 function WeeklyAccordion({ weeks }: { weeks: SyllabusWeek[] }) {
   const [openWeeks, setOpenWeeks] = useState<number[]>([1]);
@@ -92,23 +93,47 @@ export default function SyllabusArchitectView() {
   const [objectives, setObjectives] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [syllabusGenerated, setSyllabusGenerated] = useState(false);
+  const [syllabusData, setSyllabusData] = useState<SyllabusData | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     if (!courseTitle || !department || !academicYear || !objectives) return;
     setIsGenerating(true);
-    setTimeout(() => {
-      setIsGenerating(false);
-      setSyllabusGenerated(true);
-    }, 2000);
+    setSyllabusGenerated(false);
+    setError(null);
+
+    if (hasApiKey()) {
+      try {
+        const messages = buildSyllabusPrompt(courseTitle, department, academicYear, duration, objectives);
+        const raw = await callFireworksAI(messages, { temperature: 0.7 });
+        const parsed = parseSyllabusResponse(raw);
+        setSyllabusData(parsed);
+        setSyllabusGenerated(true);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'An unexpected error occurred during syllabus generation.');
+      } finally {
+        setIsGenerating(false);
+      }
+    } else {
+      setTimeout(() => {
+        setIsGenerating(false);
+        setSyllabusGenerated(true);
+        setSyllabusData(mockSyllabusData);
+      }, 1500);
+    }
   };
 
   const handleReset = () => {
     setSyllabusGenerated(false);
+    setSyllabusData(null);
+    setError(null);
     setCourseTitle('');
     setDepartment('');
     setAcademicYear('');
     setObjectives('');
   };
+
+  const displayData = syllabusData || mockSyllabusData;
 
   return (
     <div className="space-y-6">
@@ -230,7 +255,47 @@ export default function SyllabusArchitectView() {
 
         {/* Right: Output Preview */}
         <div className="bg-white rounded-xl border border-border p-6 shadow-sm">
-          {!syllabusGenerated ? (
+          {/* Error State */}
+          {error && (
+            <div className="h-full flex flex-col items-center justify-center text-center py-12 animate-fade-in">
+              <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mb-4">
+                <AlertCircle className="w-8 h-8 text-red-500" />
+              </div>
+              <h3 className="text-lg font-semibold text-foreground mb-2">Syllabus Generation Failed</h3>
+              <p className="text-sm text-secondary max-w-sm mb-5">{error}</p>
+              <div className="flex gap-3">
+                <button
+                  onClick={handleGenerate}
+                  className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition-colors cursor-pointer"
+                >
+                  Try Again
+                </button>
+                <button
+                  onClick={() => setError(null)}
+                  className="px-4 py-2 rounded-lg border border-border text-secondary text-sm font-medium hover:bg-muted transition-colors cursor-pointer"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Loading State */}
+          {!error && isGenerating && (
+            <div className="h-full flex flex-col items-center justify-center text-center py-16 animate-fade-in">
+              <div className="relative mb-6">
+                <div className="w-20 h-20 rounded-full border-4 border-emerald-100 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-full border-4 border-emerald-500 border-t-transparent animate-spin" />
+                </div>
+              </div>
+              <h3 className="text-lg font-semibold text-foreground mb-2">AI is Crafting Your Syllabus…</h3>
+              <p className="text-sm text-secondary max-w-sm">
+                Designing week-by-week topics, readings, assignments, and assessment criteria.
+              </p>
+            </div>
+          )}
+
+          {!error && !isGenerating && !syllabusGenerated && (
             /* Empty State */
             <div className="h-full flex flex-col items-center justify-center text-center py-16">
               <div className="w-20 h-20 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center mb-5">
@@ -241,23 +306,25 @@ export default function SyllabusArchitectView() {
                 Fill in the course details on the left and click "Generate Syllabus" to create a structured, week-by-week syllabus powered by AI.
               </p>
             </div>
-          ) : (
+          )}
+
+          {!error && !isGenerating && syllabusGenerated && (
             /* Syllabus Preview */
             <div className="animate-fade-in">
               <div className="flex items-start justify-between mb-5">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="text-lg font-bold text-foreground">{mockSyllabusData.courseTitle}</h3>
+                    <h3 className="text-lg font-bold text-foreground">{displayData.courseTitle}</h3>
                     <span className="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded text-xs font-semibold">
-                      {mockSyllabusData.duration} Weeks
+                      {displayData.duration} Weeks
                     </span>
                   </div>
                   <div className="flex items-center gap-3 text-xs text-secondary">
-                    <span>{mockSyllabusData.department}</span>
+                    <span>{displayData.department}</span>
                     <span className="w-1 h-1 rounded-full bg-border" />
-                    <span>{mockSyllabusData.academicYear}</span>
+                    <span>{displayData.academicYear}</span>
                   </div>
-                  <p className="text-sm text-secondary mt-2 max-w-md">{mockSyllabusData.objectives}</p>
+                  <p className="text-sm text-secondary mt-2 max-w-md">{displayData.objectives}</p>
                 </div>
               </div>
 
@@ -278,7 +345,7 @@ export default function SyllabusArchitectView() {
                 </button>
               </div>
 
-              <WeeklyAccordion weeks={mockSyllabusData.weeks} />
+              <WeeklyAccordion weeks={displayData.weeks} />
             </div>
           )}
         </div>

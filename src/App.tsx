@@ -5,11 +5,13 @@ import DashboardView from './components/Dashboard/DashboardView';
 import SyllabusArchitectView from './components/SyllabusArchitect/SyllabusArchitectView';
 import VibeGradingView from './components/VibeGrading/VibeGradingView';
 import AnalyticsView from './components/Analytics/AnalyticsView';
+import ApiSettingsModal from './components/Settings/ApiSettingsModal';
 import { NavView } from './types';
 
 export default function App() {
   const [activeView, setActiveView] = useState<NavView>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const renderView = () => {
     switch (activeView) {
@@ -29,7 +31,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-background">
       {/* Desktop Sidebar */}
-      <Sidebar activeView={activeView} onNavigate={setActiveView} />
+      <Sidebar activeView={activeView} onNavigate={setActiveView} onOpenSettings={() => setSettingsOpen(true)} />
 
       {/* Mobile Header */}
       <div className="lg:hidden fixed top-0 left-0 right-0 h-14 bg-white border-b border-border flex items-center justify-between px-4 z-50">
@@ -51,7 +53,7 @@ export default function App() {
       {mobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-40 bg-black/50" onClick={() => setMobileMenuOpen(false)}>
           <div className="absolute left-0 top-14 bottom-0 w-64 bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <Sidebar activeView={activeView} onNavigate={(v) => { setActiveView(v); setMobileMenuOpen(false); }} />
+            <Sidebar activeView={activeView} onNavigate={(v) => { setActiveView(v); setMobileMenuOpen(false); }} onOpenSettings={() => { setSettingsOpen(true); setMobileMenuOpen(false); }} />
           </div>
         </div>
       )}
@@ -62,6 +64,9 @@ export default function App() {
           {renderView()}
         </div>
       </main>
+
+      {/* API Settings Modal */}
+      <ApiSettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </div>
   );
 }

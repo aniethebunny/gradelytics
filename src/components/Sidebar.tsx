@@ -1,9 +1,11 @@
-import { GraduationCap, LayoutDashboard, FileText, BrainCircuit, BarChart3 } from 'lucide-react';
+import { GraduationCap, LayoutDashboard, FileText, BrainCircuit, BarChart3, Settings } from 'lucide-react';
 import { NavView } from '../types';
+import { hasApiKey } from '../utils/api';
 
 interface SidebarProps {
   activeView: NavView;
   onNavigate: (view: NavView) => void;
+  onOpenSettings: () => void;
 }
 
 const navItems: { id: NavView; label: string; icon: typeof LayoutDashboard }[] = [
@@ -13,7 +15,7 @@ const navItems: { id: NavView; label: string; icon: typeof LayoutDashboard }[] =
   { id: 'analytics', label: 'Analytics & History', icon: BarChart3 },
 ];
 
-export default function Sidebar({ activeView, onNavigate }: SidebarProps) {
+export default function Sidebar({ activeView, onNavigate, onOpenSettings }: SidebarProps) {
   return (
     <aside className="fixed left-0 top-0 h-screen w-64 bg-white border-r border-border flex flex-col z-50">
       {/* Logo */}
@@ -50,7 +52,7 @@ export default function Sidebar({ activeView, onNavigate }: SidebarProps) {
       </nav>
 
       {/* User Profile */}
-      <div className="px-4 py-4 border-t border-border">
+      <div className="px-4 py-4 border-t border-border space-y-3">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white text-xs font-bold shadow-sm">
             MA
@@ -58,14 +60,20 @@ export default function Sidebar({ activeView, onNavigate }: SidebarProps) {
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-foreground truncate">Prof. Muhammad Ayyas</p>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-500 shadow-sm shadow-green-400/50" />
-              <span className="text-[11px] text-secondary truncate">Connected to Fireworks AI</span>
+              <span className={`w-1.5 h-1.5 rounded-full shadow-sm ${hasApiKey() ? 'bg-green-500 shadow-green-400/50' : 'bg-amber-500 shadow-amber-400/50'}`} />
+              <span className="text-[11px] text-secondary truncate">
+                {hasApiKey() ? 'Connected to Fireworks AI' : 'No API key set'}
+              </span>
             </div>
           </div>
         </div>
-        <div className="mt-2 px-2.5 py-1.5 bg-emerald-50 rounded-md border border-emerald-100">
-          <p className="text-[11px] text-emerald-700 font-medium text-center">Gemma 4 Model Active</p>
-        </div>
+        <button
+          onClick={onOpenSettings}
+          className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-muted/60 hover:bg-muted text-sm font-medium text-secondary hover:text-foreground transition-all cursor-pointer"
+        >
+          <Settings className="w-4 h-4" />
+          API Settings
+        </button>
       </div>
     </aside>
   );

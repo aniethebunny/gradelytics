@@ -6,6 +6,7 @@ import {
   Loader2,
   CheckCircle2,
   AlertTriangle,
+  AlertCircle,
   BookOpen,
   Trophy,
   RefreshCw,
@@ -13,6 +14,7 @@ import {
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import { RubricCriterion } from '../../types';
 import { defaultRubricCriteria, sampleEssay, mockGradingResult } from '../../data/mockData';
+import { hasApiKey, buildGradingPrompt, parseGradingResponse, callFireworksAI } from '../../utils/api';
 
 function ScoreGauge({ score, maxScore, grade }: { score: number; maxScore: number; grade: string }) {
   const percentage = (score / maxScore) * 100;
@@ -99,6 +101,7 @@ export default function VibeGradingView() {
   const [isGrading, setIsGrading] = useState(false);
   const [hasResult, setHasResult] = useState(false);
   const [result, setResult] = useState(mockGradingResult);
+  const [error, setError] = useState<string | null>(null);
 
   const addCriterion = () => {
     const newId = String(Date.now());
@@ -122,15 +125,31 @@ export default function VibeGradingView() {
     }, 1500);
   };
 
-  const handleRunGrading = () => {
+  const handleRunGrading = async () => {
     if (!essayText.trim() || criteria.some((c) => !c.name)) return;
     setIsGrading(true);
     setHasResult(false);
-    setTimeout(() => {
-      setIsGrading(false);
-      setHasResult(true);
-      setResult(mockGradingResult);
-    }, 2000);
+    setError(null);
+
+    if (hasApiKey()) {
+      try {
+        const messages = buildGradingPrompt(essayText, criteria);
+        const raw = await callFireworksAI(messages, { temperature: 0.3 });
+        const parsed = parseGradingResponse(raw, criteria);
+        setResult(parsed);
+        setHasResult(true);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'An unexpected error occurred during grading.');
+      } finally {
+        setIsGrading(false);
+      }
+    } else {
+      setTimeout(() => {
+        setIsGrading(false);
+        setHasResult(true);
+        setResult(mockGradingResult);
+      }, 1500);
+    }
   };
 
   const handleReset = () => {
@@ -244,8 +263,33 @@ export default function VibeGradingView() {
 
         {/* Right: AI Evaluation Results */}
         <div className="bg-white rounded-xl border border-border p-6 shadow-sm">
+          {/* Error State */}
+          {error && (
+            <div className="h-full flex flex-col items-center justify-center text-center py-12 animate-fade-in">
+              <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mb-4">
+                <AlertCircle className="w-8 h-8 text-red-500" />
+              </div>
+              <h3 className="text-lg font-semibold text-foreground mb-2">Grading Failed</h3>
+              <p className="text-sm text-secondary max-w-sm mb-5">{error}</p>
+              <div className="flex gap-3">
+                <button
+                  onClick={handleRunGrading}
+                  className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition-colors cursor-pointer"
+                >
+                  Try Again
+                </button>
+                <button
+                  onClick={() => setError(null)}
+                  className="px-4 py-2 rounded-lg border border-border text-secondary text-sm font-medium hover:bg-muted transition-colors cursor-pointer"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Default Empty State */}
-          {!isGrading && !hasResult && (
+          {!error && !isGrading && !hasResult && (
             <div className="h-full flex flex-col items-center justify-center text-center py-16">
               <div className="w-20 h-20 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center mb-5">
                 <BrainCircuit className="w-10 h-10 text-emerald-400" />
@@ -258,7 +302,7 @@ export default function VibeGradingView() {
           )}
 
           {/* Loading State */}
-          {isGrading && (
+          {!error && isGrading && (
             <div className="h-full flex flex-col items-center justify-center text-center py-16 animate-fade-in">
               <div className="relative mb-6">
                 <div className="w-24 h-24 rounded-full border-4 border-emerald-100 flex items-center justify-center">
@@ -285,7 +329,7 @@ export default function VibeGradingView() {
           )}
 
           {/* Result State */}
-          {!isGrading && hasResult && (
+          {!error && !isGrading && hasResult && (
             <div className="animate-fade-in space-y-6">
               {/* Top: Score Gauge */}
               <div className="flex flex-col items-center pb-5 border-b border-border">
