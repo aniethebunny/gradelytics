@@ -1,0 +1,67 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e3]:
+    - complementary "Main sidebar" [ref=f1e4]:
+      - generic [ref=f1e5]:
+        - generic [ref=f1e10]:
+          - heading "Gradelytics" [level=1] [ref=f1e11]
+          - paragraph [ref=f1e12]: AI Grading Platform
+        - button "Collapse sidebar" [expanded] [ref=f1e13] [cursor=pointer]
+      - navigation "Main navigation" [ref=f1e17]:
+        - button "Dashboard Overview" [ref=f1e18] [cursor=pointer]
+        - button "Syllabus Architect" [ref=f1e25] [cursor=pointer]
+        - button "VibeGrading Simulator" [ref=f1e30] [cursor=pointer]
+        - button "Analytics & History" [ref=f1e44] [cursor=pointer]
+      - generic [ref=f1e48]:
+        - generic [ref=f1e49]:
+          - generic [ref=f1e50]: MA
+          - generic [ref=f1e51]:
+            - paragraph [ref=f1e52]: Prof. Muhammad Ayyas
+            - generic [ref=f1e53]: No API key set
+        - button "API Settings" [ref=f1e56] [cursor=pointer]
+    - main [ref=f1e61]:
+      - generic [ref=f1e243]:
+        - generic [ref=f1e244]:
+          - heading "Syllabus Architect" [level=2] [ref=f1e245]
+          - paragraph [ref=f1e246]: Design structured, outcome-aligned course syllabi powered by AI
+        - generic [ref=f1e247]:
+          - generic [ref=f1e248]:
+            - heading "Course Details" [level=3] [ref=f1e249]
+            - generic [ref=f1e253]:
+              - generic [ref=f1e254]:
+                - generic [ref=f1e255]: Course Title
+                - textbox "e.g., Introduction to Artificial Intelligence" [ref=f1e256]: Thermodynamics I
+              - generic [ref=f1e257]:
+                - generic [ref=f1e258]:
+                  - generic [ref=f1e259]: Department / Major
+                  - combobox "Department / Major" [ref=f1e260] [cursor=pointer]:
+                    - option "Select department"
+                    - option "Computer Science"
+                    - option "Mathematics"
+                    - option "English Literature"
+                    - option "Physics"
+                    - option "Biology"
+                    - option "History"
+                    - option "Mechanical Engineering" [selected]
+                    - option "＋ Add New Major…"
+                - generic [ref=f1e261]:
+                  - generic [ref=f1e262]: Academic Year
+                  - combobox [ref=f1e263] [cursor=pointer]:
+                    - option "Select year"
+                    - option "2024-2025"
+                    - option "2025-2026"
+                    - option "2026-2027" [selected]
+              - generic [ref=f1e264]:
+                - generic [ref=f1e265]:
+                  - text: "Duration:"
+                  - generic [ref=f1e266]: 8 Weeks
+                - generic [ref=f1e267]:
+                  - button "8 Weeks (Semester)" [ref=f1e268] [cursor=pointer]
+                  - button "16 Weeks (Full Year)" [ref=f1e269] [cursor=pointer]
+              - generic [ref=f1e270]:
+                - generic [ref=f1e271]: Core Learning Objectives & Competencies
+                - textbox "Describe the key learning outcomes, skills, and competencies students will develop..." [ref=f1e272]: Students will master the laws of thermodynamics, energy conversion, and entropy analysis in engineering systems.
+              - button "Generating Syllabus..." [disabled] [ref=f1e286]
+          - generic [ref=f1e289]:
+            - heading "AI is Crafting Your Syllabus…" [level=3] [ref=f1e293]
+            - paragraph [ref=f1e294]: Designing week-by-week topics, readings, assignments, and assessment criteria.
+  - generic [ref=f1e241]: "0"

@@ -1,0 +1,63 @@
+- generic [ref=e1]:
+  - generic [ref=e3]:
+    - complementary "Main sidebar" [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e10]:
+          - heading "Gradelytics" [level=1] [ref=e11]
+          - paragraph [ref=e12]: AI Grading Platform
+        - button "Collapse sidebar" [expanded] [ref=e13] [cursor=pointer]
+      - navigation "Main navigation" [ref=e17]:
+        - button "Dashboard Overview" [ref=e18] [cursor=pointer]
+        - button "Syllabus Architect" [ref=e25] [cursor=pointer]
+        - button "VibeGrading Simulator" [ref=e30] [cursor=pointer]
+        - button "Analytics & History" [ref=e44] [cursor=pointer]
+      - generic [ref=e48]:
+        - generic [ref=e49]:
+          - generic [ref=e50]: MA
+          - generic [ref=e51]:
+            - paragraph [ref=e52]: Prof. Muhammad Ayyas
+            - generic [ref=e53]: No API key set
+        - button "API Settings" [ref=e56] [cursor=pointer]
+    - main [ref=e61]:
+      - generic [ref=e262]:
+        - generic [ref=e263]:
+          - heading "Syllabus Architect" [level=2] [ref=e264]
+          - paragraph [ref=e265]: Design structured, outcome-aligned course syllabi powered by AI
+        - generic [ref=e266]:
+          - generic [ref=e267]:
+            - heading "Course Details" [level=3] [ref=e268]
+            - generic [ref=e272]:
+              - generic [ref=e273]:
+                - generic [ref=e274]: Course Title
+                - textbox "e.g., Introduction to Artificial Intelligence" [ref=e275]
+              - generic [ref=e276]:
+                - generic [ref=e277]:
+                  - generic [ref=e278]: Department / Major
+                  - generic [ref=e306]:
+                    - textbox "New major or department name" [active] [ref=e307]:
+                      - /placeholder: e.g., Mechanical Engineering
+                    - button "Save new major" [ref=e308] [cursor=pointer]
+                    - button "Cancel adding major" [ref=e311] [cursor=pointer]
+                - generic [ref=e280]:
+                  - generic [ref=e281]: Academic Year
+                  - combobox [ref=e282] [cursor=pointer]:
+                    - option "Select year" [selected]
+                    - option "2024-2025"
+                    - option "2025-2026"
+                    - option "2026-2027"
+              - generic [ref=e283]:
+                - generic [ref=e284]:
+                  - text: "Duration:"
+                  - generic [ref=e285]: 8 Weeks
+                - generic [ref=e286]:
+                  - button "8 Weeks (Semester)" [ref=e287] [cursor=pointer]
+                  - button "16 Weeks (Full Year)" [ref=e288] [cursor=pointer]
+              - generic [ref=e289]:
+                - generic [ref=e290]: Core Learning Objectives & Competencies
+                - textbox "Describe the key learning outcomes, skills, and competencies students will develop..." [ref=e291]
+              - button "Generate Syllabus" [disabled] [ref=e292]
+              - paragraph [ref=e296]: "Fill in: course title, department, academic year, learning objectives."
+          - generic [ref=e298]:
+            - heading "Your Syllabus Will Appear Here" [level=3] [ref=e303]
+            - paragraph [ref=e304]: Fill in the course details on the left and click "Generate Syllabus" to create a structured, week-by-week syllabus powered by AI.
+  - generic [ref=e241]: "0"

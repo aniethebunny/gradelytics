@@ -1,0 +1,64 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e3]:
+    - complementary "Main sidebar" [ref=f1e4]:
+      - generic [ref=f1e5]:
+        - generic [ref=f1e10]:
+          - heading "Gradelytics" [level=1] [ref=f1e11]
+          - paragraph [ref=f1e12]: AI Grading Platform
+        - button "Collapse sidebar" [expanded] [ref=f1e13] [cursor=pointer]
+      - navigation "Main navigation" [ref=f1e17]:
+        - button "Dashboard Overview" [ref=f1e18] [cursor=pointer]
+        - button "Syllabus Architect" [ref=f1e25] [cursor=pointer]
+        - button "VibeGrading Simulator" [ref=f1e30] [cursor=pointer]
+        - button "Analytics & History" [ref=f1e44] [cursor=pointer]
+      - generic [ref=f1e48]:
+        - generic [ref=f1e49]:
+          - generic [ref=f1e50]: MA
+          - generic [ref=f1e51]:
+            - paragraph [ref=f1e52]: Prof. Muhammad Ayyas
+            - generic [ref=f1e53]: No API key set
+        - button "API Settings" [ref=f1e56] [cursor=pointer]
+    - main [ref=f1e61]:
+      - generic [ref=f1e387]:
+        - generic [ref=f1e388]:
+          - heading "VibeGrading Simulator" [level=2] [ref=f1e389]
+          - paragraph [ref=f1e390]: AI-powered essay evaluation with rubric-based scoring and constructive feedback
+        - generic [ref=f1e391]:
+          - generic [ref=f1e392]:
+            - generic [ref=f1e393]:
+              - generic [ref=f1e394]:
+                - heading "Rubric Criteria" [level=3] [ref=f1e395]
+                - button "Add Criterion" [ref=f1e396] [cursor=pointer]
+              - generic [ref=f1e398]:
+                - generic [ref=f1e399]:
+                  - generic [ref=f1e400]: "1."
+                  - textbox "Criterion name" [ref=f1e401]: Critical Thinking
+                  - generic [ref=f1e402]:
+                    - generic [ref=f1e403]: Max
+                    - spinbutton [ref=f1e404]: "40"
+                  - button [ref=f1e405] [cursor=pointer]
+                - generic [ref=f1e409]:
+                  - generic [ref=f1e410]: "2."
+                  - textbox "Criterion name" [ref=f1e411]: Argumentation & Evidence
+                  - generic [ref=f1e412]:
+                    - generic [ref=f1e413]: Max
+                    - spinbutton [ref=f1e414]: "40"
+                  - button [ref=f1e415] [cursor=pointer]
+                - generic [ref=f1e419]:
+                  - generic [ref=f1e420]: "3."
+                  - textbox "Criterion name" [ref=f1e421]: Structure & Grammar
+                  - generic [ref=f1e422]:
+                    - generic [ref=f1e423]: Max
+                    - spinbutton [ref=f1e424]: "20"
+                  - button [ref=f1e425] [cursor=pointer]
+            - generic [ref=f1e429]:
+              - heading "Student Essay" [level=3] [ref=f1e430]
+              - textbox "Paste the student's essay here for AI evaluation..." [ref=f1e431]: "The Role of Artificial Intelligence in Modern Education Artificial Intelligence has emerged as one of the most transformative technologies of the 21st century, reshaping industries ranging from healthcare to finance. However, perhaps nowhere is its potential more profound and consequential than in the field of education. This essay argues that AI, when thoughtfully integrated into educational systems, can personalize learning experiences, automate administrative tasks, and provide real-time feedback—ultimately creating a more equitable and effective educational landscape. First, AI-powered adaptive learning platforms have demonstrated remarkable success in personalizing instruction to individual student needs. Unlike traditional one-size-fits-all approaches, systems like Carnegie Learning and DreamBox analyze student performance patterns in real time, adjusting difficulty levels and content delivery accordingly. Research by the Bill & Melinda Gates Foundation found that students using AI-adaptive platforms showed a 34% improvement in mathematical proficiency compared to control groups. This data suggests that AI can address one of education's most persistent challenges: accommodating diverse learning styles within a single classroom. Second, AI automation can significantly reduce the administrative burden on educators, allowing them to focus on what matters most—teaching. According to a 2023 survey by the National Education Association, teachers spend an average of 12 hours per week on grading, lesson planning, and administrative paperwork. AI tools can automate routine grading tasks, generate personalized lesson plans, and even handle parent communication. A study at Georgia State University found that AI-assisted administrative workflows saved faculty an average of 8 hours per week, which was reinvested into student mentorship and curriculum development. However, critics raise valid concerns about equity and accessibility. The digital divide remains a significant barrier, with students from lower-income households having less access to AI-enabled tools. Additionally, there are legitimate concerns about data privacy and the potential for algorithmic bias to perpetuate existing educational inequalities. These challenges must be addressed through thoughtful policy and inclusive design. In conclusion, while AI is not a panacea for education's complex challenges, its potential to personalize learning, reduce administrative burdens, and provide actionable insights is undeniable. The path forward requires balanced implementation that prioritizes equity, privacy, and the irreplaceable human elements of teaching."
+              - generic [ref=f1e432]:
+                - button "Load Sample Essay" [ref=f1e474] [cursor=pointer]
+                - generic [ref=f1e439]: 2658 characters
+            - button "Run AI Grading Engine" [ref=f1e440] [cursor=pointer]
+          - generic [ref=f1e455]:
+            - heading "AI Evaluation Results" [level=3] [ref=f1e469]
+            - paragraph [ref=f1e470]: Set up your rubric criteria, paste or load a student essay, then run the AI grading engine to see detailed evaluation results here.
+  - generic [ref=f1e241]: "0"

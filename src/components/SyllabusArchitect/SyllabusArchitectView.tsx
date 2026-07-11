@@ -1,9 +1,43 @@
-import { useState, useRef } from 'react';
-import { FileText, ChevronDown, ChevronUp, Loader2, Download, FileDown, Sparkles, AlertCircle } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { FileText, ChevronDown, ChevronUp, Loader2, Download, FileDown, Sparkles, AlertCircle, Check, X } from 'lucide-react';
 import { SyllabusWeek, SyllabusData } from '../../types';
 import { mockSyllabusData } from '../../data/mockData';
-import { hasApiKey, buildSyllabusPrompt, parseSyllabusResponse, callFireworksAI } from '../../utils/api';
-import { exportSyllabus, printElement } from '../../utils/export';
+import { hasApiKey, buildSyllabusPrompt, parseSyllabusResponse, callFireworksAIWithJsonRetry } from '../../utils/api';
+import { exportSyllabus, exportSyllabusPDF } from '../../utils/export';
+import DemoModeBadge from '../DemoModeBadge';
+
+const MIN_OBJECTIVES_LENGTH = 30;
+
+const CUSTOM_MAJORS_KEY = 'gradelytics-custom-majors';
+const ADD_NEW_MAJOR_VALUE = '__add_new_major__';
+
+const DEFAULT_MAJORS = [
+  'Computer Science',
+  'Mathematics',
+  'English Literature',
+  'Physics',
+  'Biology',
+  'History',
+];
+
+function loadCustomMajors(): string[] {
+  try {
+    const stored = localStorage.getItem(CUSTOM_MAJORS_KEY);
+    if (!stored) return [];
+    const parsed = JSON.parse(stored);
+    return Array.isArray(parsed) ? parsed.filter((m): m is string => typeof m === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCustomMajors(majors: string[]): void {
+  try {
+    localStorage.setItem(CUSTOM_MAJORS_KEY, JSON.stringify(majors));
+  } catch {
+    // storage unavailable — majors remain in-memory for this session
+  }
+}
 
 function WeeklyAccordion({ weeks }: { weeks: SyllabusWeek[] }) {
   const [openWeeks, setOpenWeeks] = useState<number[]>([1]);
@@ -95,21 +129,94 @@ export default function SyllabusArchitectView() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [syllabusGenerated, setSyllabusGenerated] = useState(false);
   const [syllabusData, setSyllabusData] = useState<SyllabusData | null>(null);
+  const [isDemoResult, setIsDemoResult] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [customMajors, setCustomMajors] = useState<string[]>(loadCustomMajors);
+  const [isAddingMajor, setIsAddingMajor] = useState(false);
+  const [newMajorName, setNewMajorName] = useState('');
+  const [majorError, setMajorError] = useState<string | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const newMajorInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isAddingMajor) newMajorInputRef.current?.focus();
+  }, [isAddingMajor]);
+
+  const allMajors = [...DEFAULT_MAJORS, ...customMajors];
+
+  const handleDepartmentChange = (value: string) => {
+    if (value === ADD_NEW_MAJOR_VALUE) {
+      setIsAddingMajor(true);
+      setNewMajorName('');
+      setMajorError(null);
+    } else {
+      setDepartment(value);
+    }
+  };
+
+  const handleConfirmNewMajor = () => {
+    const trimmed = newMajorName.trim().replace(/\s+/g, ' ');
+    if (!trimmed) {
+      setMajorError('Major name cannot be empty.');
+      return;
+    }
+    if (trimmed.length > 60) {
+      setMajorError('Major name must be 60 characters or fewer.');
+      return;
+    }
+    const duplicate = allMajors.find((m) => m.toLowerCase() === trimmed.toLowerCase());
+    if (duplicate) {
+      // Already exists — just select it instead of erroring out
+      setDepartment(duplicate);
+      setIsAddingMajor(false);
+      setNewMajorName('');
+      setMajorError(null);
+      return;
+    }
+    const updated = [...customMajors, trimmed];
+    setCustomMajors(updated);
+    saveCustomMajors(updated);
+    setDepartment(trimmed);
+    setIsAddingMajor(false);
+    setNewMajorName('');
+    setMajorError(null);
+  };
+
+  const handleCancelNewMajor = () => {
+    setIsAddingMajor(false);
+    setNewMajorName('');
+    setMajorError(null);
+  };
+
+  const validationHint = (() => {
+    const missing: string[] = [];
+    if (!courseTitle.trim()) missing.push('course title');
+    if (!department) missing.push('department');
+    if (!academicYear) missing.push('academic year');
+    if (!objectives.trim()) missing.push('learning objectives');
+    if (missing.length > 0) return `Fill in: ${missing.join(', ')}.`;
+    if (objectives.trim().length < MIN_OBJECTIVES_LENGTH)
+      return `Describe the learning objectives in a bit more detail (at least ${MIN_OBJECTIVES_LENGTH} characters).`;
+    return null;
+  })();
 
   const handleGenerate = async () => {
-    if (!courseTitle || !department || !academicYear || !objectives) return;
+    if (validationHint) return;
     setIsGenerating(true);
     setSyllabusGenerated(false);
     setError(null);
 
     if (hasApiKey()) {
       try {
+        const fallback = { courseTitle, department, academicYear, duration, objectives };
         const messages = buildSyllabusPrompt(courseTitle, department, academicYear, duration, objectives);
-        const raw = await callFireworksAI(messages, { temperature: 0.7 });
-        const parsed = parseSyllabusResponse(raw);
+        const parsed = await callFireworksAIWithJsonRetry(
+          messages,
+          (raw) => parseSyllabusResponse(raw, fallback),
+          { temperature: 0.7 },
+        );
         setSyllabusData(parsed);
+        setIsDemoResult(false);
         setSyllabusGenerated(true);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'An unexpected error occurred during syllabus generation.');
@@ -121,6 +228,7 @@ export default function SyllabusArchitectView() {
         setIsGenerating(false);
         setSyllabusGenerated(true);
         setSyllabusData(mockSyllabusData);
+        setIsDemoResult(true);
       }, 1500);
     }
   };
@@ -166,20 +274,87 @@ export default function SyllabusArchitectView() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1.5">Department</label>
-                <select
-                  value={department}
-                  onChange={(e) => setDepartment(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-lg border border-border bg-white text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all cursor-pointer"
-                >
-                  <option value="">Select department</option>
-                  <option value="Computer Science">Computer Science</option>
-                  <option value="Mathematics">Mathematics</option>
-                  <option value="English Literature">English Literature</option>
-                  <option value="Physics">Physics</option>
-                  <option value="Biology">Biology</option>
-                  <option value="History">History</option>
-                </select>
+                <label htmlFor="department-select" className="block text-sm font-medium text-foreground mb-1.5">
+                  Department / Major
+                </label>
+                {isAddingMajor ? (
+                  <div className="animate-fade-in">
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        ref={newMajorInputRef}
+                        type="text"
+                        value={newMajorName}
+                        onChange={(e) => {
+                          setNewMajorName(e.target.value);
+                          if (majorError) setMajorError(null);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleConfirmNewMajor();
+                          } else if (e.key === 'Escape') {
+                            handleCancelNewMajor();
+                          }
+                        }}
+                        placeholder="e.g., Mechanical Engineering"
+                        maxLength={60}
+                        aria-label="New major or department name"
+                        aria-invalid={!!majorError}
+                        aria-describedby={majorError ? 'new-major-error' : undefined}
+                        className={`w-full min-w-0 px-3 py-2.5 rounded-lg border bg-white text-sm text-foreground placeholder:text-secondary/50 focus:outline-none focus:ring-2 transition-all ${
+                          majorError
+                            ? 'border-red-400 focus:ring-red-500/30 focus:border-red-500'
+                            : 'border-emerald-400 focus:ring-emerald-500/30 focus:border-emerald-500'
+                        }`}
+                      />
+                      <button
+                        onClick={handleConfirmNewMajor}
+                        aria-label="Save new major"
+                        title="Save"
+                        className="flex-shrink-0 p-2.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors cursor-pointer"
+                      >
+                        <Check className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={handleCancelNewMajor}
+                        aria-label="Cancel adding major"
+                        title="Cancel"
+                        className="flex-shrink-0 p-2.5 rounded-lg bg-muted text-secondary hover:bg-border transition-colors cursor-pointer"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                    {majorError && (
+                      <p id="new-major-error" role="alert" className="text-xs text-red-500 mt-1.5">
+                        {majorError}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <select
+                    id="department-select"
+                    value={department}
+                    onChange={(e) => handleDepartmentChange(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-lg border border-border bg-white text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all cursor-pointer"
+                  >
+                    <option value="">Select department</option>
+                    {DEFAULT_MAJORS.map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
+                    ))}
+                    {customMajors.length > 0 && (
+                      <optgroup label="Custom Majors">
+                        {customMajors.map((m) => (
+                          <option key={m} value={m}>
+                            {m}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    <option value={ADD_NEW_MAJOR_VALUE}>＋ Add New Major…</option>
+                  </select>
+                )}
               </div>
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1.5">Academic Year</label>
@@ -237,7 +412,7 @@ export default function SyllabusArchitectView() {
 
             <button
               onClick={handleGenerate}
-              disabled={isGenerating || !courseTitle || !department || !academicYear || !objectives}
+              disabled={isGenerating || !!validationHint}
               className="w-full py-3 rounded-lg bg-gradient-to-r from-emerald-600 to-emerald-500 text-white font-semibold text-sm hover:from-emerald-700 hover:to-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 shadow-sm hover:shadow-md active:scale-[0.98]"
             >
               {isGenerating ? (
@@ -252,6 +427,9 @@ export default function SyllabusArchitectView() {
                 </>
               )}
             </button>
+            {validationHint && !isGenerating && (
+              <p className="text-xs text-secondary text-center">{validationHint}</p>
+            )}
           </div>
         </div>
 
@@ -313,6 +491,7 @@ export default function SyllabusArchitectView() {
           {!error && !isGenerating && syllabusGenerated && (
             /* Syllabus Preview */
             <div className="animate-fade-in" ref={previewRef}>
+              {isDemoResult && <DemoModeBadge />}
               <div className="flex items-start justify-between mb-5">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
@@ -332,7 +511,7 @@ export default function SyllabusArchitectView() {
 
               <div className="flex items-center gap-2 mb-4">
                 <button
-                  onClick={() => previewRef.current && printElement(previewRef.current)}
+                  onClick={() => exportSyllabusPDF(displayData)}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-medium hover:bg-emerald-100 transition-colors cursor-pointer"
                 >
                   <FileDown className="w-3.5 h-3.5" />

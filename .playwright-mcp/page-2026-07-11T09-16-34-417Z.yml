@@ -1,0 +1,139 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - complementary "Main sidebar" [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e10]:
+          - heading "Gradelytics" [level=1] [ref=e11]
+          - paragraph [ref=e12]: AI Grading Platform
+        - button "Collapse sidebar" [expanded] [ref=e13] [cursor=pointer]
+      - navigation "Main navigation" [ref=e17]:
+        - button "Dashboard Overview" [ref=e18] [cursor=pointer]
+        - button "Syllabus Architect" [ref=e25] [cursor=pointer]
+        - button "VibeGrading Simulator" [ref=e30] [cursor=pointer]
+        - button "Analytics & History" [ref=e44] [cursor=pointer]
+      - generic [ref=e48]:
+        - generic [ref=e49]:
+          - generic [ref=e50]: MA
+          - generic [ref=e51]:
+            - paragraph [ref=e52]: Prof. Muhammad Ayyas
+            - generic [ref=e53]: No API key set
+        - button "API Settings" [ref=e56] [cursor=pointer]
+    - main [ref=e61]:
+      - generic [ref=e64]:
+        - generic [ref=e65]:
+          - generic [ref=e68] [cursor=pointer]:
+            - paragraph [ref=e69]: Total Essays Graded
+            - paragraph [ref=e70]: "142"
+            - paragraph [ref=e71]: +12 this week
+          - generic [ref=e79] [cursor=pointer]:
+            - paragraph [ref=e80]: Average Class Score
+            - paragraph [ref=e81]: "78.4"
+            - paragraph [ref=e82]: / 100 — B+ Average
+          - generic [ref=e89] [cursor=pointer]:
+            - paragraph [ref=e90]: Time Saved
+            - paragraph [ref=e91]: "24.5"
+            - paragraph [ref=e92]: Hours this semester
+          - generic [ref=e99] [cursor=pointer]:
+            - paragraph [ref=e100]: Active Courses
+            - paragraph [ref=e101]: "3"
+            - paragraph [ref=e102]: CS, MATH, ENG
+        - generic [ref=e106]:
+          - generic [ref=e107]:
+            - heading "Recent Grading Activity" [level=3] [ref=e108]
+            - table [ref=e110]:
+              - rowgroup [ref=e111]:
+                - row [ref=e112]:
+                  - columnheader "Student" [ref=e113]
+                  - columnheader "Course" [ref=e114]
+                  - columnheader "Score" [ref=e115]
+                  - columnheader "Grade" [ref=e116]
+                  - columnheader "Date" [ref=e117]
+                  - columnheader [ref=e118]
+              - rowgroup [ref=e119]:
+                - row [ref=e120] [cursor=pointer]:
+                  - cell "Emma Thompson" [ref=e121]
+                  - cell "CS 301 - Algorithms" [ref=e122]
+                  - cell "88" [ref=e123]
+                  - cell "A" [ref=e124]
+                  - cell "2025-06-05" [ref=e126]
+                  - cell [ref=e127]:
+                    - button "View Details" [ref=e128]
+                - row [ref=e129] [cursor=pointer]:
+                  - cell "James Chen" [ref=e130]
+                  - cell "CS 301 - Algorithms" [ref=e131]
+                  - cell "74" [ref=e132]
+                  - cell "B" [ref=e133]
+                  - cell "2025-06-05" [ref=e135]
+                  - cell [ref=e136]:
+                    - button "View Details" [ref=e137]
+                - row [ref=e138] [cursor=pointer]:
+                  - cell "Sofia Patel" [ref=e139]
+                  - cell "MATH 201 - Calculus II" [ref=e140]
+                  - cell "92" [ref=e141]
+                  - cell "A" [ref=e142]
+                  - cell "2025-06-04" [ref=e144]
+                  - cell [ref=e145]:
+                    - button "View Details" [ref=e146]
+                - row [ref=e147] [cursor=pointer]:
+                  - cell "Liam O'Brien" [ref=e148]
+                  - cell "MATH 201 - Calculus II" [ref=e149]
+                  - cell "65" [ref=e150]
+                  - cell "C" [ref=e151]
+                  - cell "2025-06-04" [ref=e153]
+                  - cell [ref=e154]:
+                    - button "View Details" [ref=e155]
+                - row [ref=e156] [cursor=pointer]:
+                  - cell "Olivia Kim" [ref=e157]
+                  - cell "ENG 105 - Composition" [ref=e158]
+                  - cell "78" [ref=e159]
+                  - cell "B" [ref=e160]
+                  - cell "2025-06-03" [ref=e162]
+                  - cell [ref=e163]:
+                    - button "View Details" [ref=e164]
+                - row [ref=e165] [cursor=pointer]:
+                  - cell "Noah Williams" [ref=e166]
+                  - cell "CS 301 - Algorithms" [ref=e167]
+                  - cell "81" [ref=e168]
+                  - cell "B" [ref=e169]
+                  - cell "2025-06-03" [ref=e171]
+                  - cell [ref=e172]:
+                    - button "View Details" [ref=e173]
+                - row [ref=e174] [cursor=pointer]:
+                  - cell "Aisha Mohammed" [ref=e175]
+                  - cell "ENG 105 - Composition" [ref=e176]
+                  - cell "95" [ref=e177]
+                  - cell "A" [ref=e178]
+                  - cell "2025-06-02" [ref=e180]
+                  - cell [ref=e181]:
+                    - button "View Details" [ref=e182]
+                - row [ref=e183] [cursor=pointer]:
+                  - cell "Ethan Brown" [ref=e184]
+                  - cell "MATH 201 - Calculus II" [ref=e185]
+                  - cell "58" [ref=e186]
+                  - cell "D" [ref=e187]
+                  - cell "2025-06-02" [ref=e189]
+                  - cell [ref=e190]:
+                    - button "View Details" [ref=e191]
+          - generic [ref=e193]:
+            - heading "Grade Distribution" [level=3] [ref=e194]
+            - application [ref=e198]:
+              - generic [ref=e202]:
+                - generic [ref=e203]:
+                  - generic [ref=e204]: A
+                  - generic [ref=e206]: B
+                  - generic [ref=e208]: C
+                  - generic [ref=e210]: D
+                  - generic [ref=e212]: F
+                - generic [ref=e214]:
+                  - generic [ref=e215]: "0"
+                  - generic [ref=e217]: "10"
+                  - generic [ref=e219]: "20"
+                  - generic [ref=e221]: "30"
+                  - generic [ref=e223]: "40"
+            - generic [ref=e225]:
+              - generic [ref=e226]: "A: 24"
+              - generic [ref=e229]: "B: 38"
+              - generic [ref=e232]: "C: 22"
+              - generic [ref=e235]: "D: 10"
+              - generic [ref=e238]: "F: 6"
+  - generic [ref=e241]: "0"

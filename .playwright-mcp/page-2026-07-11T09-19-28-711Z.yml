@@ -1,0 +1,65 @@
+- generic [ref=f1e1]:
+  - generic [ref=f1e3]:
+    - complementary "Main sidebar" [ref=f1e4]:
+      - generic [ref=f1e5]:
+        - generic [ref=f1e10]:
+          - heading "Gradelytics" [level=1] [ref=f1e11]
+          - paragraph [ref=f1e12]: AI Grading Platform
+        - button "Collapse sidebar" [expanded] [ref=f1e13] [cursor=pointer]
+      - navigation "Main navigation" [ref=f1e17]:
+        - button "Dashboard Overview" [ref=f1e18] [cursor=pointer]
+        - button "Syllabus Architect" [ref=f1e25] [cursor=pointer]
+        - button "VibeGrading Simulator" [active] [ref=f1e30] [cursor=pointer]
+        - button "Analytics & History" [ref=f1e44] [cursor=pointer]
+      - generic [ref=f1e48]:
+        - generic [ref=f1e49]:
+          - generic [ref=f1e50]: MA
+          - generic [ref=f1e51]:
+            - paragraph [ref=f1e52]: Prof. Muhammad Ayyas
+            - generic [ref=f1e53]: No API key set
+        - button "API Settings" [ref=f1e56] [cursor=pointer]
+    - main [ref=f1e61]:
+      - generic [ref=f1e387]:
+        - generic [ref=f1e388]:
+          - heading "VibeGrading Simulator" [level=2] [ref=f1e389]
+          - paragraph [ref=f1e390]: AI-powered essay evaluation with rubric-based scoring and constructive feedback
+        - generic [ref=f1e391]:
+          - generic [ref=f1e392]:
+            - generic [ref=f1e393]:
+              - generic [ref=f1e394]:
+                - heading "Rubric Criteria" [level=3] [ref=f1e395]
+                - button "Add Criterion" [ref=f1e396] [cursor=pointer]
+              - generic [ref=f1e398]:
+                - generic [ref=f1e399]:
+                  - generic [ref=f1e400]: "1."
+                  - textbox "Criterion name" [ref=f1e401]: Critical Thinking
+                  - generic [ref=f1e402]:
+                    - generic [ref=f1e403]: Max
+                    - spinbutton [ref=f1e404]: "40"
+                  - button [ref=f1e405] [cursor=pointer]
+                - generic [ref=f1e409]:
+                  - generic [ref=f1e410]: "2."
+                  - textbox "Criterion name" [ref=f1e411]: Argumentation & Evidence
+                  - generic [ref=f1e412]:
+                    - generic [ref=f1e413]: Max
+                    - spinbutton [ref=f1e414]: "40"
+                  - button [ref=f1e415] [cursor=pointer]
+                - generic [ref=f1e419]:
+                  - generic [ref=f1e420]: "3."
+                  - textbox "Criterion name" [ref=f1e421]: Structure & Grammar
+                  - generic [ref=f1e422]:
+                    - generic [ref=f1e423]: Max
+                    - spinbutton [ref=f1e424]: "20"
+                  - button [ref=f1e425] [cursor=pointer]
+            - generic [ref=f1e429]:
+              - heading "Student Essay" [level=3] [ref=f1e430]
+              - textbox "Paste the student's essay here for AI evaluation..." [ref=f1e431]
+              - generic [ref=f1e432]:
+                - button "Load Sample Essay" [ref=f1e433] [cursor=pointer]
+                - generic [ref=f1e439]: 0 characters
+            - button "Run AI Grading Engine" [disabled] [ref=f1e440]
+            - paragraph [ref=f1e453]: Paste or load a student essay to begin.
+          - generic [ref=f1e455]:
+            - heading "AI Evaluation Results" [level=3] [ref=f1e469]
+            - paragraph [ref=f1e470]: Set up your rubric criteria, paste or load a student essay, then run the AI grading engine to see detailed evaluation results here.
+  - generic [ref=f1e241]: "0"

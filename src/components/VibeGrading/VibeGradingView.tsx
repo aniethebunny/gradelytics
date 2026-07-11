@@ -14,10 +14,13 @@ import {
   Download,
 } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
-import { RubricCriterion } from '../../types';
+import { RubricCriterion, GradingResult } from '../../types';
 import { defaultRubricCriteria, sampleEssay, mockGradingResult } from '../../data/mockData';
-import { hasApiKey, buildGradingPrompt, parseGradingResponse, callFireworksAI } from '../../utils/api';
-import { exportGradingResult, printElement } from '../../utils/export';
+import { hasApiKey, buildGradingPrompt, parseGradingResponse, callFireworksAIWithJsonRetry } from '../../utils/api';
+import { exportGradingResult, exportGradingResultPDF } from '../../utils/export';
+import DemoModeBadge from '../DemoModeBadge';
+
+const MIN_ESSAY_LENGTH = 50;
 
 function ScoreGauge({ score, maxScore, grade }: { score: number; maxScore: number; grade: string }) {
   const percentage = (score / maxScore) * 100;
@@ -103,7 +106,8 @@ export default function VibeGradingView() {
   const [isLoadingEssay, setIsLoadingEssay] = useState(false);
   const [isGrading, setIsGrading] = useState(false);
   const [hasResult, setHasResult] = useState(false);
-  const [result, setResult] = useState(mockGradingResult);
+  const [result, setResult] = useState<GradingResult>(mockGradingResult);
+  const [isDemoResult, setIsDemoResult] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
@@ -129,8 +133,16 @@ export default function VibeGradingView() {
     }, 1500);
   };
 
+  const validationHint = (() => {
+    if (!essayText.trim()) return 'Paste or load a student essay to begin.';
+    if (essayText.trim().length < MIN_ESSAY_LENGTH)
+      return `Essay is too short — at least ${MIN_ESSAY_LENGTH} characters needed for meaningful grading.`;
+    if (criteria.some((c) => !c.name.trim())) return 'Name all rubric criteria before grading.';
+    return null;
+  })();
+
   const handleRunGrading = async () => {
-    if (!essayText.trim() || criteria.some((c) => !c.name)) return;
+    if (validationHint) return;
     setIsGrading(true);
     setHasResult(false);
     setError(null);
@@ -138,9 +150,13 @@ export default function VibeGradingView() {
     if (hasApiKey()) {
       try {
         const messages = buildGradingPrompt(essayText, criteria);
-        const raw = await callFireworksAI(messages, { temperature: 0.3 });
-        const parsed = parseGradingResponse(raw, criteria);
+        const parsed = await callFireworksAIWithJsonRetry(
+          messages,
+          (raw) => parseGradingResponse(raw, criteria),
+          { temperature: 0.3 },
+        );
         setResult(parsed);
+        setIsDemoResult(false);
         setHasResult(true);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'An unexpected error occurred during grading.');
@@ -152,6 +168,7 @@ export default function VibeGradingView() {
         setIsGrading(false);
         setHasResult(true);
         setResult(mockGradingResult);
+        setIsDemoResult(true);
       }, 1500);
     }
   };
@@ -248,13 +265,13 @@ export default function VibeGradingView() {
           {/* Run Grading Button */}
           <button
             onClick={handleRunGrading}
-            disabled={isGrading || !essayText.trim() || criteria.some((c) => !c.name)}
+            disabled={isGrading || !!validationHint}
             className="w-full py-4 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-600 text-white font-semibold text-base hover:from-emerald-700 hover:via-emerald-600 hover:to-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 cursor-pointer flex items-center justify-center gap-2.5 shadow-md hover:shadow-lg active:scale-[0.98]"
           >
             {isGrading ? (
               <>
                 <Loader2 className="w-5 h-5 animate-spin" />
-                Gemma 4 is analyzing semantic patterns...
+                AI is analyzing semantic patterns...
               </>
             ) : (
               <>
@@ -263,6 +280,9 @@ export default function VibeGradingView() {
               </>
             )}
           </button>
+          {validationHint && !isGrading && (
+            <p className="text-xs text-secondary text-center -mt-2">{validationHint}</p>
+          )}
         </div>
 
         {/* Right: AI Evaluation Results */}
@@ -316,7 +336,7 @@ export default function VibeGradingView() {
                   <BrainCircuit className="w-8 h-8 text-emerald-500 animate-pulse" />
                 </div>
               </div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">Gemma 4 is Evaluating…</h3>
+              <h3 className="text-lg font-semibold text-foreground mb-2">AI is Evaluating…</h3>
               <p className="text-sm text-secondary max-w-sm">
                 Analyzing semantic patterns, logical flow, and rubric alignment. This may take a moment.
               </p>
@@ -335,10 +355,11 @@ export default function VibeGradingView() {
           {/* Result State */}
           {!error && !isGrading && hasResult && (
             <div ref={resultRef} className="animate-fade-in space-y-6">
+              {isDemoResult && <DemoModeBadge />}
               {/* Export Buttons */}
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => resultRef.current && printElement(resultRef.current)}
+                  onClick={() => exportGradingResultPDF(result)}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-medium hover:bg-emerald-100 transition-colors cursor-pointer"
                 >
                   <FileDown className="w-3.5 h-3.5" />
@@ -362,7 +383,7 @@ export default function VibeGradingView() {
                 <h4 className="text-sm font-semibold text-foreground mb-3">Rubric Breakdown</h4>
                 <div className="space-y-3">
                   {result.criteria.map((c) => (
-                    <ScoreBar key={c.id} name={c.name} score={c.score} maxScore={c.maxScore} />
+                    <ScoreBar key={c.id} name={c.name} score={c.score ?? 0} maxScore={c.maxScore} />
                   ))}
                 </div>
               </div>
@@ -421,6 +442,7 @@ export default function VibeGradingView() {
 
                 <button
                   onClick={handleReset}
+                  data-html2canvas-ignore="true"
                   className="w-full py-2.5 rounded-lg border border-border text-secondary text-sm font-medium hover:bg-muted transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
                   <RefreshCw className="w-4 h-4" />

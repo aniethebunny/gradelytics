@@ -190,7 +190,7 @@ export default function AnalyticsView() {
                   </td>
                 </tr>
               ) : (
-                filteredRecords.map((record, i) => (
+                filteredRecords.map((record) => (
                   <tr
                     key={record.id}
                     className="border-b border-border/50 hover:bg-muted/50 transition-colors duration-150 cursor-pointer"
